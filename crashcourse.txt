@@ -1,0 +1,164 @@
+================================================================================
+SENIOR MLOPS CRASH COURSE (HINGLISH) — FRAUD & FINANCIAL RISK SYSTEM
+Goal: Junior Tutorial Level ---> Top-Company Senior MLOps Engineer
+================================================================================
+
+--------------------------------------------------------------------------------
+PART A: THE 6 HIGH-IMPACT PRODUCTION ADDITIONS (INTERVIEW KILLERS)
+--------------------------------------------------------------------------------
+
+1. SHADOW MODE / CANARY DEPLOYMENT (Bina KServe ke FastAPI mein)
+   - Kya hai: Jab naya model (Challenger) banta hai, toh use seedha 100% real
+     customers par live nahi karte.
+   - Shadow Mode kaise kaam karta hai:
+       * User ki request aati hai -> Champion Model user ko asli jawab deta hai.
+       * Parde ke peeche (async / background mein) Challenger Model bhi usi
+         exact request par prediction chalata hai aur result log kar deta hai.
+       * User ko koi extra latency ya risk nahi hota!
+   - Interview Line: "Humne FastAPI router mein Shadow Deployment banaya taaki
+     Challenger model ko real production traffic par zero business risk ke
+     saath validate kiya ja sake."
+
+2. REDIS ONLINE FEATURE CACHE (Lightweight Feature Store)
+   - Problem: Fraud sirf ek transaction dekh kar nahi pakda jaata. Model ko
+     REAL-TIME history (Velocity Features) chahiye — jaise "Is card se pichhle
+     10 minute mein kitne transactions hue?"
+   - Agar yeh query PostgreSQL/MongoDB par chaloge toh 200ms+ lag jayega.
+   - Solution: Redis (In-Memory Key-Value Store) use karte hain -> latency < 5ms!
+   - Offline vs Online Store:
+       * Offline Store (CSV/Parquet/DVC): Training ke liye purana batch data.
+       * Online Store (Redis): Live API prediction ke liye ultra-fast features.
+
+3. OUT-OF-TIME (OOT) SPLIT + BUSINESS COST-SENSITIVE THRESHOLDING
+   - Beginner Mistake #1 (Data Leakage): Financial/Fraud data par random
+     train_test_split lagana! Isse future transactions train mein aur past
+     transactions test mein chale jaate hain (fake 99% accuracy!).
+   - Senior Fix (OOT Split): Time ke hisaab se split karo — e.g., Jan–Oct par
+     Train, Nov par Validation, Dec par Test.
+   - Beginner Mistake #2 (Default 0.5 Threshold): Fraud mein classes 99.5% vs
+     0.5% imbalanced hoti hain.
+   - Senior Fix (Cost Matrix):
+       * False Negative (Fraud miss hua) = ₹10,000 loss
+       * False Positive (Genuine customer block hua) = ₹200 loss
+       * Total Cost = (FN * 10000) + (FP * 200)
+       * Model Evaluation automatically woh threshold (e.g., 0.18 ya 0.32)
+         select karta hai jahan company ka TOTAL ₹ LOSS minimum ho!
+
+4. REAL-TIME OBSERVABILITY (PROMETHEUS + GRAFANA)
+   - Sirf API chalana kaafi nahi; aapko live dikhna chahiye ki system healthy
+     hai ya nahi.
+   - Prometheus: Har 5-15 second mein aapke FastAPI ke `/metrics` endpoint se
+     numbers scrape (collect) karta hai (Request count, Error rate, Latency,
+     Fraud Flag Rate %).
+   - Grafana: Prometheus ke data ko live sundar graphs aur alerts mein dikhata hai.
+   - Key Metrics:
+       * System Metrics: RPS (Requests/sec), P95 & P99 Latency, HTTP 5xx Errors.
+       * ML Metrics: Fraud prediction rate % (agar achanak 0.5% se 15% ho gaya
+         toh model ya data pipeline toot chuki hai!).
+
+5. AUTOMATED CI QUALITY & SECURITY GATES (Ruff + Mypy + Bandit + Pre-commit)
+   - Senior code sirf "chalta" nahi hai, balki clean, typed aur secure hota hai:
+       * Ruff: Ultra-fast Python linter & formatter (clean code style).
+       * Mypy: Static type checker (code chalane se pehle type bugs pakadta hai).
+       * Bandit: Python code mein security vulnerabilities (hardcoded passwords,
+         unsafe pickle/eval) scan karta hai.
+       * Pre-commit: Local git commit se pehle upar ke checks auto-run karta hai.
+
+6. MODEL CALIBRATION + SHAP REASON CODES (Banking / RBI Compliance)
+   - Calibration: XGBoost/RF ke raw scores hamesha true probability nahi hote.
+     CalibratedClassifierCV ensure karta hai ki agar model 0.80 bole, toh sach
+     mein 80% chance ho fraud ka.
+   - SHAP (SHapley Additive exPlanations): Bank mein kisi ka card block hone par
+     "Model ne bola" nahi chalta — exact reason dena padta hai.
+   - API response mein hum Top-3 SHAP Reason Codes dete hain:
+     e.g., ["Amount 5x higher than user avg", "3 txns in last 5 mins", "New device"]
+
+--------------------------------------------------------------------------------
+PART B: 6 EXTRA SENIOR MLOPS CONCEPTS (CAREER BOOSTERS)
+--------------------------------------------------------------------------------
+
+7. TRAINING-SERVING SKEW (Production ML ka #1 Silent Killer)
+   - Kya hai: Jab training time par feature calculation ka logic alag ho aur
+     live API (serving) time par thoda alag ho jaaye (e.g., scaling mismatch,
+     missing value handling alag, ya feature order badal jaaye).
+   - Solution: Preprocessor + Model ko ek hi `MyModel` wrapper (`estimator.py`)
+     mein lock karo + Pydantic Data Contracts + Contract Tests chalao.
+
+8. DATA CONTRACTS & SCHEMA EVOLUTION (Pydantic + Pandera / schema.yaml)
+   - Upstream team ne galti se `amount` ko float se string kar diya ya negative
+     bhej diya -> Model silent garbage predict karega!
+   - Data Contract ek strict legal agreement hai:
+       * Training par: `data_validation.py` check karega (fail fast!).
+       * Serving par: FastAPI ka Pydantic schema galat request ko 422 error
+         dekar gate par hi rok dega.
+
+9. DATA DRIFT vs CONCEPT DRIFT (Evidently AI + Auto-Retrain Trigger)
+   - Data Drift (Covariate Shift): Input data ka distribution badal gaya
+     (e.g., Diwali sale mein average transaction amount 3x ho gaya).
+     Detected by: PSI (Population Stability Index) & KS-Test.
+     * PSI < 0.1  -> No drift (Green)
+     * PSI 0.1-0.2 -> Moderate drift (Warning)
+     * PSI > 0.2  -> Severe drift (Red -> Trigger Retraining!)
+   - Concept Drift: Fraudsters ne apna tareeka hi badal diya (input same hai,
+     par fraud ka pattern badal gaya -> Model F1/Recall gir jaata hai).
+
+10. TESTING PYRAMID FOR ML SYSTEMS (Pytest)
+    - Unit Tests (`tests/unit/`): Chhote functions fast test karo (cost metric,
+      feature logic, scaler output).
+    - Integration Tests (`tests/integration/`): Check karo ki Ingestion ->
+      Validation -> Transformation -> Prediction aapas mein bina toote judte hain.
+    - Contract Tests (`tests/contract/`): FastAPI `/predict` endpoint ko valid
+      aur invalid JSON bhej kar verify karo ki status codes (200 / 422) aur
+      response schema exact match karte hain.
+
+11. TAIL LATENCY (P50 vs P95 vs P99) & LOAD TESTING (Locust)
+    - Average latency jhooth bolti hai! Agar 95 requests 20ms mein aur 5 requests
+      5000ms (5 sec) mein complete hon, toh average theek lagega par 5% customers
+      ka payment fail ho jayega.
+    - Isliye top companies hamesha **P95 aur P99 latency** track karti hain
+      (99% transactions < 100ms mein respond hone chahiye).
+    - Locust se hum 100+ concurrent virtual users simulate karke P95/P99 proof
+      nikalte hain.
+
+12. GIT + DVC TWO-HIGHWAY GOLDEN RULES (Zero-Error Workflow)
+    - Rule 1 (No Double Tracking): Code (`src/`, `dvc.yaml`, `params.yaml`,
+      `dvc.lock`) sirf Git track karega; heavy data/models sirf DVC track karega.
+    - Rule 2 (2-Command Push): Har milestone par pehle `dvc push`, fir `git push`.
+    - Rule 3 (2-Command Time Travel): Purane tag par jaane ke liye hamesha
+      `git checkout <tag>` ke turant baad `dvc checkout`.
+    - Rule 4 (Hands Off dvc.lock): Insaan sirf `dvc.yaml` aur `params.yaml`
+      edit karta hai; `dvc.lock` sirf DVC (`dvc repro`) update karta hai.
+
+13. ADRs (Architecture Decision Records) & RUNBOOKS
+    - ADR (`docs/architecture/ADR-001.md`): Document karta hai ki "Humne XYZ
+      tool kyun chuna, kya trade-offs the, aur 10x scale par kaise migrate
+      karenge (e.g., DVC -> Airflow, Redis -> Feast, FastAPI -> KServe/EKS)."
+    - Runbook (`docs/runbooks/`): Raat ko 2 baje agar Drift Alert ya 5xx spike
+      aaye, toh on-call engineer 3 steps mein model rollback kaise karega.
+
+================================================================================
+TOP 5 SENIOR INTERVIEW QUESTIONS (READY-MADE ANSWERS)
+================================================================================
+Q1: "Tumne random train_test_split kyun nahi use kiya?"
+A : Financial data time-series nature ka hota hai; random split se future data
+    leak hota hai. Humne Out-of-Time (OOT) split use kiya.
+
+Q2: "Accuracy 99.5% hai, model production-ready hai?"
+A : Nahi! Fraud data mein 99.5% transactions non-fraud hote hain. Hum PR-AUC,
+    Recall@K, aur Business Cost Matrix (₹ loss minimization) se evaluate karte hain.
+
+Q3: "Naya model bina risk ke production mein kaise rollout karoge?"
+A : Champion-Challenger Registry (MLflow) + Shadow Mode Deployment. Pehle
+    Challenger live traffic par silently log hota hai; metrics & latency pass
+    hone par hi Champion promote hota hai.
+
+Q4: "Agar production mein data drift aa gaya toh kaise pata chalega?"
+A : Evidently AI monitoring pipeline PSI/KS-test calculate karti hai. PSI > 0.2
+    hone par alert fire hota hai aur automated retraining pipeline trigger hoti hai.
+
+Q5: "Tumne Kubernetes/Airflow kyun nahi lagaya is repo mein?"
+A : Intentional engineering trade-off (ADR-001 mein documented hai). Single-node
+    Docker Compose + DVC + FastAPI se zero-bloat aur 100% reproducible system
+    banta hai; modular architecture ki wajah se 10x scale par EKS/Airflow/KServe
+    par swap karna sirf infra-layer change hai, core ML code untouched rehta hai.
+================================================================================

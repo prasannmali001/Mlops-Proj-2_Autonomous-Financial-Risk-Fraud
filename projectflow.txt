@@ -1,0 +1,22 @@
+======================================================================
+PROJECT FLOW: Autonomous Financial Risk & Fraud Detection MLOps System
+======================================================================
+
+[PHASE 0: Foundation & Environment Setup]
+1. Created GitHub repo: autonomous-fraud-risk-mlops
+2. Cloned locally inside D:\Projects\MLOps\autonomous-fraud-risk-mlops
+3. Created clean Python 3.12 virtual environment: fraud_venv
+   - Command: py -3.12 -m venv fraud_venv
+   - Activate: .\fraud_venv\Scripts\Activate.ps1
+4. Created and ran template.py -> Generated full modular Heavy-MLOps scaffold
+5. Populated crashcourse.txt (Hinglish Senior MLOps Revision Guide)
+6. Next -> Day-1 .gitignore, pyproject.toml, requirements.txt, Logger, Exception & Utils
+
+[UPCOMING PHASES]
+- Phase 1: Packaging (.gitignore, pyproject.toml, Makefile) + Logger + Exception + Main Utils
+- Phase 2: Dataset + Out-of-Time Split + Data Contracts (schema.yaml & Pandera)
+- Phase 3: Modular Pipeline (Ingestion -> Validation -> Transformation -> Trainer -> Cost-Sensitive Eval -> Pusher)
+- Phase 4: DVC Pipeline (dvc.yaml, params.yaml) + MLflow/DagsHub Champion-Challenger Registry
+- Phase 5: FastAPI Serving + Shadow Mode Router + Redis Velocity Cache + SHAP Reason Codes
+- Phase 6: Evidently AI Drift Monitor + Prometheus/Grafana Observability + Locust Load Testing
+- Phase 7: Testing Pyramid (Pytest) + Pre-commit Security Gates + GitHub Actions CI/CD + Docker Compose
