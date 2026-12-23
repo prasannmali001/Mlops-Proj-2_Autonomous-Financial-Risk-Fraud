@@ -86,5 +86,5 @@ DRIFT_PSI_THRESHOLD: float = 0.20
 # ==========================================================
 # 8. FASTAPI SERVING
 # ==========================================================
-APP_HOST: str = os.getenv("APP_HOST", "0.0.0.0")
+APP_HOST: str = os.getenv("APP_HOST", "127.0.0.1")
 APP_PORT: int = int(os.getenv("APP_PORT", "8000"))
