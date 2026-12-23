@@ -1,0 +1,51 @@
+columns:
+  timestamp: object
+  card_id: object
+  amount: float64
+  user_avg_amount: float64
+  amount_to_avg_ratio: float64
+  txn_hour: int64
+  is_international: int64
+  is_new_device: int64
+  merchant_risk_score: float64
+  txn_count_10m: int64
+  spend_10m: float64
+  distance_from_home_km: float64
+  merchant_category: object
+  device_type: object
+  is_fraud: int64
+
+numerical_columns:
+  - amount
+  - user_avg_amount
+  - amount_to_avg_ratio
+  - txn_hour
+  - is_international
+  - is_new_device
+  - merchant_risk_score
+  - txn_count_10m
+  - spend_10m
+  - distance_from_home_km
+
+categorical_columns:
+  - merchant_category
+  - device_type
+
+drop_columns:
+  - _id
+  - timestamp
+  - card_id
+
+value_constraints:
+  amount:
+    min: 1.0
+    max: 10000000.0
+  txn_hour:
+    min: 0
+    max: 23
+  merchant_risk_score:
+    min: 0.0
+    max: 1.0
+  txn_count_10m:
+    min: 0
+    max: 500
