@@ -20,3 +20,56 @@ PROJECT FLOW: Autonomous Financial Risk & Fraud Detection MLOps System
 - Phase 5: FastAPI Serving + Shadow Mode Router + Redis Velocity Cache + SHAP Reason Codes
 - Phase 6: Evidently AI Drift Monitor + Prometheus/Grafana Observability + Locust Load Testing
 - Phase 7: Testing Pyramid (Pytest) + Pre-commit Security Gates + GitHub Actions CI/CD + Docker Compose
+
+
+
+======================================================================
+PROJECT FLOW: Autonomous Financial Risk & Fraud Detection MLOps System
+Repo: autonomous-fraud-risk-mlops | Venv: fraud_venv (Python 3.12)
+======================================================================
+
+[PHASE 0: Foundation & Environment Setup] — COMPLETED
+1. Created GitHub repo: autonomous-fraud-risk-mlops (Public, MIT License)
+2. Cloned locally inside project folder & opened in VS Code
+3. Created clean Python 3.12 virtual environment: fraud_venv
+   - Command: py -3.12 -m venv fraud_venv
+   - Activate: .\fraud_venv\Scripts\Activate.ps1
+4. Created and ran template.py -> Generated full modular Heavy-MLOps scaffold
+5. Created crashcourse.txt (Hinglish Senior MLOps Revision Guide with 6+6 concepts)
+
+[PHASE 1: Packaging, DevX & Core Engine] — COMPLETED
+1. Added Day-1 .gitignore (blocked fraud_venv/, .env, logs/, artifacts/, *.csv, *.joblib, catboost_info/)
+2. Configured requirements.txt (30+ production ML, FastAPI, Redis, MongoDB, DVC, MLflow, Pytest, Ruff, Mypy, Bandit)
+3. Configured modern pyproject.toml (src/ layout, dynamic dependencies link, Ruff/Mypy/Pytest rules)
+4. Added Makefile (DevX shortcuts: install, lint, security, test, train, serve, loadtest, clean)
+   - Installed GNU Make on Windows via winget & restarted VS Code to refresh PATH
+5. Installed local editable package: python -m pip install -e . (verified fraud_mlops==0.1.0)
+6. Built src/fraud_mlops/logger/__init__.py (RotatingFileHandler 5MB + Console logging)
+7. Built src/fraud_mlops/exception/__init__.py (FraudMLOpsException with exact file + line traceback)
+8. Verified Quality & Security Gates (ruff, mypy, bandit -> 0 errors) & pushed Phase 1 commit
+
+[PHASE 2: Data Layer, Contracts & Nervous System] — COMPLETED
+1. Built src/fraud_mlops/utils/main_utils.py (safe YAML read/write, joblib save/load, NumPy array helpers)
+2. Built src/fraud_mlops/constants/__init__.py (MongoDB, Redis TTL=600s, OOT split=0.20, PR-AUC=0.65, INR Cost Matrix FN=10000/FP=200, PSI=0.20)
+3. Built src/fraud_mlops/configuration/db_connection.py (Singleton MongoDB Atlas client + certifi SSL + dotenv + live ping check)
+4. Built src/fraud_mlops/configuration/redis_connection.py (Redis Online Velocity Cache with 600s TTL + graceful fallback when Redis is offline)
+5. Created .env.example (tracked in Git) and .env (ignored by Git, holds real MONGODB_URL)
+6. Created config/schema.yaml (Strict Data Contract: 15 columns, dtypes, min/max value constraints)
+7. Created params.yaml (Central hyperparameters for XGBoost, LightGBM, RandomForest & INR cost matrix)
+8. Created & ran scripts/seed_mongodb.py:
+   - Generated 25,000 realistic time-ordered transactions (Fraud Rate: 1.96%)
+   - Uploaded to MongoDB Atlas -> fraud_detection_db.transactions_raw
+9. Ran Smoke Test (YAML + Redis fallback), make lint, make security & pushed Phase 2 commit
+
+[PHASE 3: Core Modular ML Training Pipeline] — NEXT (3 Sub-Parts)
+- Part 3A: config_entity.py + artifact_entity.py + data_ingestion.py (OOT Split) + data_validation.py (Data Contracts)
+- Part 3B: data_transformation.py + estimator.py + model_trainer.py (Multi-Model + PR-AUC + Calibration)
+- Part 3C: model_evaluation.py (INR Cost-Sensitive Thresholding + Champion vs Challenger) + model_pusher.py + training_pipeline.py
+
+[UPCOMING PHASES]
+- Phase 4: DVC Pipeline (dvc.yaml, params.yaml, dvc.lock) + MLflow / DagsHub Tracking & Registry
+- Phase 5: FastAPI Serving (app.py) + Shadow Mode Router (router.py) + Redis Velocity Cache + SHAP Top-3 Reason Codes + Pydantic Schemas
+- Phase 6: Evidently AI Drift Monitor (Auto-Retrain Trigger) + Prometheus/Grafana Observability + Locust Load Testing
+- Phase 7: Testing Pyramid (Unit/Integration/Contract Pytest) + Pre-commit Hooks + GitHub Actions CI/CD + Docker Compose + ADRs/Runbooks
+
+
