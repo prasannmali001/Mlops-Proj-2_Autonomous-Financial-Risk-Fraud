@@ -2,7 +2,7 @@ import sys
 from typing import Any
 
 import pandas as pd
-import pandera as pa
+import pandera.pandas as pa
 
 from fraud_mlops.constants import SCHEMA_FILE_PATH
 from fraud_mlops.entity.artifact_entity import (
