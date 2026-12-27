@@ -18,9 +18,9 @@ model_trainer:
       subsample: 0.8
       colsample_bytree: 0.8
     lightgbm:
-      n_estimators: 250
-      max_depth: 7
-      learning_rate: 0.05
+      n_estimators: 150
+      max_depth: 4
+      learning_rate: 0.10
       num_leaves: 31
     random_forest:
       n_estimators: 150
