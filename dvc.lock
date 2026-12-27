@@ -132,14 +132,14 @@ stages:
         model_trainer:
           models:
             xgboost:
-              n_estimators: 220
+              n_estimators: 200
               max_depth: 5
               learning_rate: 0.05
               subsample: 0.8
               colsample_bytree: 0.8
             lightgbm:
-              n_estimators: 200
-              max_depth: 6
+              n_estimators: 250
+              max_depth: 7
               learning_rate: 0.05
               num_leaves: 31
             random_forest:
@@ -148,9 +148,9 @@ stages:
     outs:
     - path: artifacts/dvc_pipeline/model_evaluation/evaluation_report.yaml
       hash: md5
-      md5: e22322146f6f3dbcf6b93a5ce5799bb1
+      md5: ba255dfd5c27661dfc40eef345fab532
       size: 716
     - path: artifacts/dvc_pipeline/model_trainer/trained_model/model.joblib
       hash: md5
-      md5: d0c3ed98405a82d46efcbb7f707a02c3
-      size: 1105950
+      md5: 796b9c34fedeb33e11a74d606482b2e4
+      size: 1008942
