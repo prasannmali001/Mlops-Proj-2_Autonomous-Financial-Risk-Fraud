@@ -1,0 +1,93 @@
+stages:
+  ingest_and_validate:
+    cmd: python src/fraud_mlops/pipelines/dvc_stage_runner.py --stage ingest_and_validate
+    deps:
+      - src/fraud_mlops/components/data_ingestion.py
+      - src/fraud_mlops/components/data_validation.py
+      - src/fraud_mlops/pipelines/dvc_stage_runner.py
+      - config/schema.yaml
+    params:
+      - data_ingestion.test_size
+    outs:
+      - artifacts/dvc_pipeline/data_ingestion/ingested/train.csv
+      - artifacts/dvc_pipeline/data_ingestion/ingested/test.csv
+      - artifacts/dvc_pipeline/data_validation/validation_report.yaml
+
+  transform:
+    cmd: python src/fraud_mlops/pipelines/dvc_stage_runner.py --stage transform
+    deps:
+      - src/fraud_mlops/components/data_transformation.py
+      - src/fraud_mlops/pipelines/dvc_stage_runner.py
+      - config/schema.yaml
+      - artifacts/dvc_pipeline/data_ingestion/ingested/train.csv
+      - artifacts/dvc_pipeline/data_ingestion/ingested/test.csv
+      - artifacts/dvc_pipeline/data_validation/validation_report.yaml
+    params:
+      - base.random_state
+      - data_transformation.use_smote
+    outs:
+      - artifacts/dvc_pipeline/data_transformation/transformed/train.npy
+      - artifacts/dvc_pipeline/data_transformation/transformed/test.npy
+      - artifacts/dvc_pipeline/data_transformation/transformed_object/preprocessing.joblib
+
+  train_and_evaluate:
+    cmd: python src/fraud_mlops/pipelines/dvc_stage_runner.py --stage train_and_evaluate
+    deps:
+      - src/fraud_mlops/components/model_trainer.py
+      - src/fraud_mlops/components/model_evaluation.py
+      - src/fraud_mlops/components/model_pusher.py
+      - src/fraud_mlops/configuration/mlflow_connection.py
+      - src/fraud_mlops/pipelines/dvc_stage_runner.py
+      - artifacts/dvc_pipeline/data_transformation/transformed/train.npy
+      - artifacts/dvc_pipeline/data_transformation/transformed/test.npy
+      - artifacts/dvc_pipeline/data_transformation/transformed_object/preprocessing.joblib
+      - artifacts/dvc_pipeline/data_ingestion/ingested/test.csv
+    params:
+      - base.random_state
+      - model_trainer
+      - model_evaluation
+    outs:
+      - artifacts/dvc_pipeline/model_trainer/trained_model/model.joblib
+      - artifacts/dvc_pipeline/model_evaluation/evaluation_report.yaml
+
+
+
+  #  User types:  dvc repro
+  #                │
+  #                ▼
+  # ┌─────────────────────────────────────────────────────────────────────┐
+  # │ STEP 1: Read dvc.yaml & Connect the Graph (DAG)                     │
+  # │                                                                     │
+  # │  [Stage 1: ingest_and_validate]                                     │
+  # │     outs: train.csv, test.csv, validation_report.yaml               │
+  # │                  │                                                  │
+  # │                  ├───────────────────────────────┐                  │
+  # │                  ▼ (becomes deps!)               │ (test.csv dep!)  │
+  # │  [Stage 2: transform]                            │                  │
+  # │     outs: train.npy, test.npy,                   │                  │
+  # │           preprocessing.joblib                   │                  │
+  # │                  │                               │                  │
+  # │                  ▼ (becomes deps!)               ▼                  │
+  # │  [Stage 3: train_and_evaluate] ◄─────────────────┘                  │
+  # │     outs: model.joblib, evaluation_report.yaml                      │
+  # └──────────────────────────────────┬──────────────────────────────────┘
+  #                                    │
+  #                                    ▼
+  # ┌─────────────────────────────────────────────────────────────────────┐
+  # │ STEP 2: Fingerprint Check (MD5 Hash + params.yaml values)           │
+  # │  Har stage ke liye DVC check karta hai:                             │
+  # │   • Kya cmd: badla?                                                 │
+  # │   • Kya kisi deps: file ka MD5 hash badla?                          │
+  # │   • Kya kisi params: ki value params.yaml mein badli?               │
+  # │   • Kya outs: files disk par sahi salamat hain?                     │
+  # └──────────────────────────────────┬──────────────────────────────────┘
+  #                                    │
+  #                Compare against [dvc.lock] (DVC ki Memory Notebook)
+  #                                    │
+  #             ┌──────────────────────┴──────────────────────┐
+  #             ▼ (Sab 100% Match!)                           ▼ (Kuch bhi badla!)
+  #   [CACHE HIT — SKIP!]                         [RE-RUN THIS STAGE]
+  #   "Stage '...' didn't change,                 1. Purani outs: files DELETE karo
+  #    skipping" (0 seconds!)                     2. cmd: run karo (dvc_stage_runner.py)
+  #                                               3. Nayi outs: files .dvc/cache mein save
+  #                                               4. Naye hashes dvc.lock mein update

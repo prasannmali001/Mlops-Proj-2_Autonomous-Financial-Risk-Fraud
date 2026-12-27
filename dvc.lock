@@ -1,0 +1,156 @@
+schema: '2.0'
+stages:
+  ingest_and_validate:
+    cmd: python src/fraud_mlops/pipelines/dvc_stage_runner.py --stage 
+      ingest_and_validate
+    deps:
+    - path: config/schema.yaml
+      hash: md5
+      md5: b0aeaa750d67773d6fb158b55dd497e3
+      size: 921
+    - path: src/fraud_mlops/components/data_ingestion.py
+      hash: md5
+      md5: 9c6ab8fdc8e217ff7d8f49c44de90348
+      size: 4960
+    - path: src/fraud_mlops/components/data_validation.py
+      hash: md5
+      md5: 016f3b211b2458c02807d639e8cd9c52
+      size: 5417
+    - path: src/fraud_mlops/pipelines/dvc_stage_runner.py
+      hash: md5
+      md5: 67c88010c8ca74c6e4bf7c334602de76
+      size: 7632
+    params:
+      params.yaml:
+        data_ingestion.test_size: 0.2
+    outs:
+    - path: artifacts/dvc_pipeline/data_ingestion/ingested/test.csv
+      hash: md5
+      md5: ba981f6e196b927f36629bed004edfda
+      size: 507987
+    - path: artifacts/dvc_pipeline/data_ingestion/ingested/train.csv
+      hash: md5
+      md5: b7e029b2e47d0eb8008fc8eefda8384f
+      size: 2034027
+    - path: artifacts/dvc_pipeline/data_validation/validation_report.yaml
+      hash: md5
+      md5: f35efa0459881d3f0b14d94e4bed79e4
+      size: 171
+  transform:
+    cmd: python src/fraud_mlops/pipelines/dvc_stage_runner.py --stage transform
+    deps:
+    - path: artifacts/dvc_pipeline/data_ingestion/ingested/test.csv
+      hash: md5
+      md5: ba981f6e196b927f36629bed004edfda
+      size: 507987
+    - path: artifacts/dvc_pipeline/data_ingestion/ingested/train.csv
+      hash: md5
+      md5: b7e029b2e47d0eb8008fc8eefda8384f
+      size: 2034027
+    - path: artifacts/dvc_pipeline/data_validation/validation_report.yaml
+      hash: md5
+      md5: f35efa0459881d3f0b14d94e4bed79e4
+      size: 171
+    - path: config/schema.yaml
+      hash: md5
+      md5: b0aeaa750d67773d6fb158b55dd497e3
+      size: 921
+    - path: src/fraud_mlops/components/data_transformation.py
+      hash: md5
+      md5: 8bf23a12553180797134860a85888ef5
+      size: 6481
+    - path: src/fraud_mlops/pipelines/dvc_stage_runner.py
+      hash: md5
+      md5: 67c88010c8ca74c6e4bf7c334602de76
+      size: 7632
+    params:
+      params.yaml:
+        base.random_state: 42
+        data_transformation.use_smote: false
+    outs:
+    - path: artifacts/dvc_pipeline/data_transformation/transformed/test.npy
+      hash: md5
+      md5: f96fe90f8f5d6236ad8877c119b1899b
+      size: 800128
+    - path: artifacts/dvc_pipeline/data_transformation/transformed/train.npy
+      hash: md5
+      md5: b614388c0baf73e3466c6aefc4feb5a4
+      size: 3200128
+    - path: 
+        artifacts/dvc_pipeline/data_transformation/transformed_object/preprocessing.joblib
+      hash: md5
+      md5: f4601d958aee1a09b38080914ecbc8ed
+      size: 4272
+  train_and_evaluate:
+    cmd: python src/fraud_mlops/pipelines/dvc_stage_runner.py --stage 
+      train_and_evaluate
+    deps:
+    - path: artifacts/dvc_pipeline/data_ingestion/ingested/test.csv
+      hash: md5
+      md5: ba981f6e196b927f36629bed004edfda
+      size: 507987
+    - path: artifacts/dvc_pipeline/data_transformation/transformed/test.npy
+      hash: md5
+      md5: f96fe90f8f5d6236ad8877c119b1899b
+      size: 800128
+    - path: artifacts/dvc_pipeline/data_transformation/transformed/train.npy
+      hash: md5
+      md5: b614388c0baf73e3466c6aefc4feb5a4
+      size: 3200128
+    - path: 
+        artifacts/dvc_pipeline/data_transformation/transformed_object/preprocessing.joblib
+      hash: md5
+      md5: f4601d958aee1a09b38080914ecbc8ed
+      size: 4272
+    - path: src/fraud_mlops/components/model_evaluation.py
+      hash: md5
+      md5: 185bf9293d5b6c79efa86f4f3f7a06d2
+      size: 8843
+    - path: src/fraud_mlops/components/model_pusher.py
+      hash: md5
+      md5: d8107f56026ef6cffc6c5b6eb5e2223a
+      size: 2400
+    - path: src/fraud_mlops/components/model_trainer.py
+      hash: md5
+      md5: f7aa3eef42e0b897b808098bdfdf83f1
+      size: 13487
+    - path: src/fraud_mlops/configuration/mlflow_connection.py
+      hash: md5
+      md5: eeee3d8c505261c2e840ed8ab42977ef
+      size: 6783
+    - path: src/fraud_mlops/pipelines/dvc_stage_runner.py
+      hash: md5
+      md5: 67c88010c8ca74c6e4bf7c334602de76
+      size: 7632
+    params:
+      params.yaml:
+        base.random_state: 42
+        model_evaluation:
+          fn_cost_inr: 10000.0
+          fp_cost_inr: 200.0
+          min_pr_auc: 0.65
+        model_trainer:
+          models:
+            xgboost:
+              n_estimators: 220
+              max_depth: 5
+              learning_rate: 0.05
+              subsample: 0.8
+              colsample_bytree: 0.8
+            lightgbm:
+              n_estimators: 200
+              max_depth: 6
+              learning_rate: 0.05
+              num_leaves: 31
+            random_forest:
+              n_estimators: 150
+              max_depth: 10
+    outs:
+    - path: artifacts/dvc_pipeline/model_evaluation/evaluation_report.yaml
+      hash: md5
+      md5: e22322146f6f3dbcf6b93a5ce5799bb1
+      size: 716
+    - path: artifacts/dvc_pipeline/model_trainer/trained_model/model.joblib
+      hash: md5
+      md5: d0c3ed98405a82d46efcbb7f707a02c3
+      size: 1105950
