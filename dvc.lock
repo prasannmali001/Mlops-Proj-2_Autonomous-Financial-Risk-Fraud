@@ -126,15 +126,15 @@ stages:
       params.yaml:
         base.random_state: 42
         model_evaluation:
-          fn_cost_inr: 25000.0
+          fn_cost_inr: 10000.0
           fp_cost_inr: 200.0
           min_pr_auc: 0.65
         model_trainer:
           models:
             xgboost:
-              n_estimators: 200
+              n_estimators: 300
               max_depth: 5
-              learning_rate: 0.05
+              learning_rate: 0.03
               subsample: 0.8
               colsample_bytree: 0.8
             lightgbm:
@@ -148,9 +148,9 @@ stages:
     outs:
     - path: artifacts/dvc_pipeline/model_evaluation/evaluation_report.yaml
       hash: md5
-      md5: f2dd23d4b77e6f19459ecfe01288eaef
+      md5: fe942424167f2d355ef2adc53bc8ceb1
       size: 718
     - path: artifacts/dvc_pipeline/model_trainer/trained_model/model.joblib
       hash: md5
-      md5: 796b9c34fedeb33e11a74d606482b2e4
-      size: 1008942
+      md5: aea8edb5db63981752a6e0e41ee476f3
+      size: 1492894

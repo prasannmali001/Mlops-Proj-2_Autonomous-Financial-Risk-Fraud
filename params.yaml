@@ -12,9 +12,9 @@ data_transformation:
 model_trainer:
   models:
     xgboost:
-      n_estimators: 200
+      n_estimators: 300
       max_depth: 5
-      learning_rate: 0.05
+      learning_rate: 0.03
       subsample: 0.8
       colsample_bytree: 0.8
     lightgbm:
@@ -27,6 +27,6 @@ model_trainer:
       max_depth: 10
 
 model_evaluation:
-  fn_cost_inr: 25000.0
+  fn_cost_inr: 10000.0
   fp_cost_inr: 200.0
   min_pr_auc: 0.65
