@@ -116,8 +116,8 @@ stages:
       size: 13487
     - path: src/fraud_mlops/configuration/mlflow_connection.py
       hash: md5
-      md5: eeee3d8c505261c2e840ed8ab42977ef
-      size: 6783
+      md5: d39b7b9dc0e760dd35356ed623d5e694
+      size: 6782
     - path: src/fraud_mlops/pipelines/dvc_stage_runner.py
       hash: md5
       md5: 67c88010c8ca74c6e4bf7c334602de76
