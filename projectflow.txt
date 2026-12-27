@@ -73,3 +73,91 @@ Repo: autonomous-fraud-risk-mlops | Venv: fraud_venv (Python 3.12)
 - Phase 7: Testing Pyramid (Unit/Integration/Contract Pytest) + Pre-commit Hooks + GitHub Actions CI/CD + Docker Compose + ADRs/Runbooks
 
 
+================================================================================
+PROJECT FLOW: Autonomous Financial Risk & Fraud Detection MLOps System
+Repo: autonomous-fraud-risk-mlops | Venv: fraud_venv (Python 3.12)
+Status: Phases 0 -> 3C COMPLETED | Next: Phase 4 (DVC + MLflow Registry)
+================================================================================
+
+[PHASE 0: Foundation & Environment Setup] — COMPLETED
+1. Created GitHub repo: autonomous-fraud-risk-mlops (Public, MIT License)
+2. Cloned locally & opened in VS Code
+3. Created clean Python 3.12 virtual environment: fraud_venv
+   - Command: py -3.12 -m venv fraud_venv
+   - Activate: .\fraud_venv\Scripts\Activate.ps1
+4. Created & ran template.py -> Generated full modular Heavy-MLOps scaffold
+5. Created initial crashcourse.txt (Hinglish Senior MLOps Revision Guide)
+
+[PHASE 1: Packaging, DevX & Core Engine] — COMPLETED
+1. Added Day-1 .gitignore (blocked fraud_venv/, .env, logs/, artifacts/, *.csv, *.joblib, catboost_info/)
+2. Configured requirements.txt (30+ production ML, FastAPI, Redis, MongoDB, DVC, MLflow, Pytest, Ruff, Mypy, Bandit)
+3. Configured modern pyproject.toml (src/ layout, dynamic dependencies link, Ruff/Mypy/Pytest rules)
+4. Added Makefile (.PHONY shortcuts: install, lint, security, test, train, serve, loadtest, clean)
+   - Installed GNU Make on Windows via winget & verified PATH
+5. Installed editable package: python -m pip install -e . (fraud_mlops==0.1.0)
+6. Built src/fraud_mlops/logger/__init__.py (RotatingFileHandler 5MB + Console logging)
+7. Built src/fraud_mlops/exception/__init__.py (FraudMLOpsException with exact file + line traceback)
+8. Verified Quality & Security Gates (make lint, make security -> 0 errors) & pushed Phase 1
+
+[PHASE 2: Data Layer, Contracts & Nervous System] — COMPLETED
+1. Built src/fraud_mlops/utils/main_utils.py (yaml.safe_load/safe_dump, joblib save/load, NumPy helpers)
+2. Built src/fraud_mlops/constants/__init__.py (MongoDB, Redis TTL=600s, OOT split=0.20, PR-AUC=0.65, INR Cost Matrix FN=10000/FP=200, PSI=0.20)
+3. Built src/fraud_mlops/configuration/db_connection.py (Singleton MongoDB Atlas client + certifi SSL + dotenv + live ping check)
+4. Built src/fraud_mlops/configuration/redis_connection.py (Redis Online Velocity Cache with 600s TTL + graceful fallback mode)
+5. Created .env.example (tracked in Git) and .env (ignored by Git, holds real MONGODB_URL)
+6. Created config/schema.yaml (Strict Data Contract: 15 columns, dtypes, min/max value constraints)
+7. Created params.yaml (Central hyperparameters for XGBoost, LightGBM, RandomForest & INR cost matrix)
+8. Built & ran scripts/seed_mongodb.py -> Seeded 25,000 time-ordered transactions into MongoDB Atlas (fraud_detection_db.transactions_raw)
+9. Verified Smoke Test (YAML + Redis fallback), make lint, make security & pushed Phase 2
+
+[PHASE 3A: Typed Blueprints, OOT Ingestion & Pandera Contracts] — COMPLETED
+1. Built src/fraud_mlops/entity/config_entity.py
+   - Dynamic @dataclass configs using field(init=False) + __post_init__() so Pytest/custom runs can override artifact_dir cleanly
+2. Built src/fraud_mlops/entity/artifact_entity.py
+   - Strictly typed output receipts for all 7 components (including feature_names & INR cost metrics)
+3. Built src/fraud_mlops/components/data_ingestion.py
+   - Pulls 25,000 rows from MongoDB Atlas, drops _id, sorts by timestamp
+   - Strict Out-of-Time (OOT) 80/20 Split: 20,000 Train (Jan -> May) | 5,000 Test (May -> June) -> Zero Data Leakage
+4. Built src/fraud_mlops/components/data_validation.py
+   - Enforces config/schema.yaml via Set Diff (missing/extra cols) + Pandera DataFrameSchema (lazy=True, nullable=False, in_range bounds)
+   - Updated import to `import pandera.pandas as pa` to eliminate FutureWarning
+   - Writes permanent audit report: validation_report.yaml (PASSED)
+
+[PHASE 3B: Transformation, Unified Wrapper & Calibrated Multi-Model Trainer] — COMPLETED
+1. Built src/fraud_mlops/components/data_transformation.py
+   - Fail-Fast Gate (checks validation_status before running)
+   - ColumnTransformer: SimpleImputer + RobustScaler (outlier-safe for ₹ amounts) + OneHotEncoder
+   - Zero-leakage fit_transform on X_train only -> saves train.npy, test.npy, preprocessing.joblib & 19 feature_names
+2. Built src/fraud_mlops/entity/estimator.py
+   - FraudDetectionModel box: bundles preprocessing_object + calibrated model + optimal_threshold + feature_names + model_name (prevents Training-Serving Skew)
+3. Built src/fraud_mlops/components/model_trainer.py
+   - Multi-model bake-off: XGBoost vs LightGBM vs RandomForest using auto scale_pos_weight (~38.14)
+   - 3-fold Platt Probability Calibration (CalibratedClassifierCV, method="sigmoid")
+   - INR Business Cost Threshold Optimizer [0.05..0.95] minimizing (FN * 10000 + FP * 200)
+   - Quality Gate: rejects any model with PR-AUC < 0.65
+4. Data-Centric Debugging Win:
+   - Initial noisy seed data gave PR-AUC = 0.0639 (Quality Gate rightly rejected it!)
+   - Upgraded scripts/seed_mongodb.py with realistic fraud signals (25,000 rows, Fraud Rate: 2.52%)
+   - Result: Winner = Calibrated XGBoost | PR-AUC = 0.9667 | ROC-AUC = 0.9970 | Precision = 88.3% | Recall = 95.8% | Optimal Threshold = 0.26 | Total Loss = INR 53,000 (saved ~INR 9.10L vs noisy baseline!)
+
+[PHASE 3C: Champion-Challenger Judge, Pusher & Master Pipeline] — COMPLETED
+1. Built src/fraud_mlops/components/model_evaluation.py
+   - Evaluates packed Challenger model.joblib & existing Champion on RAW test.csv (100% fair end-to-end test)
+   - Cold-Start handling (auto-accepts first Champion) + Dual Promotion Gate (lower INR cost with safe PR-AUC OR +0.01 PR-AUC without higher cost)
+   - Writes permanent audit log: evaluation_report.yaml
+2. Built src/fraud_mlops/components/model_pusher.py
+   - Safely promotes accepted Challenger via shutil.copy2() to stable path: artifacts/champion_model/model.joblib
+3. Built src/fraud_mlops/pipelines/training_pipeline.py
+   - Master Orchestrator (TrainPipeline) chaining Steps 1 -> 6 with a single shared TrainingPipelineConfig
+   - Verified Run #1 (Cold Start -> Promoted=True) & Run #2 (Champion vs Challenger -> Promoted=False, Champion protected)
+4. Passed make lint & make security -> Pushed Phase 3C
+
+[PHASE 4: DVC Pipeline & MLflow / DagsHub Tracking & Registry] — NEXT
+- Build src/fraud_mlops/configuration/mlflow_connection.py
+- Log params, PR-AUC, ROC-AUC, Optimal Threshold, INR Cost, and Models to MLflow Registry (Champion/Challenger aliases)
+- Create dvc.yaml stages + dvc init + dvc repro (automated reproducible DAG + dvc.lock)
+
+[UPCOMING PHASES]
+- Phase 5: FastAPI Serving (app.py) + Shadow Mode Router (router.py) + Redis Velocity Cache + SHAP Top-3 Reason Codes + Pydantic v2 Schemas
+- Phase 6: Evidently AI Drift Monitor (Auto-Retrain Trigger) + Prometheus/Grafana Observability + Locust Load Testing
+- Phase 7: Testing Pyramid (Unit/Integration/Contract Pytest) + Pre-commit Hooks + GitHub Actions CI/CD + Docker Compose + ADRs/Runbooks + README.md
