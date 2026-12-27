@@ -174,4 +174,4 @@ def log_training_run_to_mlflow(
             logger.info(f"MLflow Run logged successfully | run_id={run_id}")
             return run_id
     except Exception as e:
-        raise FraudMLOpsException(e, sys) from e 
+        raise FraudMLOpsException(e, sys) from e

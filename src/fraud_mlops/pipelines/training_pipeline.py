@@ -39,6 +39,7 @@ from fraud_mlops.components.data_validation import DataValidation
 from fraud_mlops.components.model_evaluation import ModelEvaluation
 from fraud_mlops.components.model_pusher import ModelPusher
 from fraud_mlops.components.model_trainer import ModelTrainer
+from fraud_mlops.configuration.mlflow_connection import log_training_run_to_mlflow
 from fraud_mlops.entity.artifact_entity import (
     DataIngestionArtifact,
     DataTransformationArtifact,
@@ -58,7 +59,7 @@ from fraud_mlops.entity.config_entity import (
 )
 from fraud_mlops.exception import FraudMLOpsException
 from fraud_mlops.logger import logger
-from fraud_mlops.configuration.mlflow_connection import log_training_run_to_mlflow
+
 
 class TrainPipeline:
     """Orchestrates the end-to-end 6-stage Fraud Detection training pipeline."""
@@ -147,7 +148,7 @@ class TrainPipeline:
                 ingestion_artifact, trainer_artifact
             )
             pusher_artifact = self.start_model_pusher(evaluation_artifact)
-            
+
             run_id = log_training_run_to_mlflow(
                 run_name=f"fraud_train_{self.training_pipeline_config.timestamp}",
                 validation_artifact=validation_artifact,
@@ -155,7 +156,7 @@ class TrainPipeline:
                 evaluation_artifact=evaluation_artifact,
                 pusher_artifact=pusher_artifact,
             )
-            logger.info(f"Tracked pipeline run in MLflow | run_id={run_id}") 
+            logger.info(f"Tracked pipeline run in MLflow | run_id={run_id}")
 
             logger.info(
                 f"================ PIPELINE FINISHED | Promoted={pusher_artifact.is_promoted} "

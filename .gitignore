@@ -40,3 +40,4 @@ data/processed/*.csv
 .DS_Store
 Thumbs.db
 .vscode/
+mlflow.db
