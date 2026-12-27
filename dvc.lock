@@ -66,7 +66,7 @@ stages:
     params:
       params.yaml:
         base.random_state: 42
-        data_transformation.use_smote: false
+        data_transformation.use_smote: true
     outs:
     - path: artifacts/dvc_pipeline/data_transformation/transformed/test.npy
       hash: md5
@@ -74,8 +74,8 @@ stages:
       size: 800128
     - path: artifacts/dvc_pipeline/data_transformation/transformed/train.npy
       hash: md5
-      md5: b614388c0baf73e3466c6aefc4feb5a4
-      size: 3200128
+      md5: 260e1803f31ed55ce9ef404a0781fe10
+      size: 6236608
     - path: 
         artifacts/dvc_pipeline/data_transformation/transformed_object/preprocessing.joblib
       hash: md5
@@ -95,8 +95,8 @@ stages:
       size: 800128
     - path: artifacts/dvc_pipeline/data_transformation/transformed/train.npy
       hash: md5
-      md5: b614388c0baf73e3466c6aefc4feb5a4
-      size: 3200128
+      md5: 260e1803f31ed55ce9ef404a0781fe10
+      size: 6236608
     - path: 
         artifacts/dvc_pipeline/data_transformation/transformed_object/preprocessing.joblib
       hash: md5
@@ -148,9 +148,9 @@ stages:
     outs:
     - path: artifacts/dvc_pipeline/model_evaluation/evaluation_report.yaml
       hash: md5
-      md5: ba255dfd5c27661dfc40eef345fab532
-      size: 716
+      md5: d4bcee625704ed64d91eba51ee7e8ce9
+      size: 690
     - path: artifacts/dvc_pipeline/model_trainer/trained_model/model.joblib
       hash: md5
-      md5: 796b9c34fedeb33e11a74d606482b2e4
-      size: 1008942
+      md5: 5f35b5b59659401e9f88f75ab19c91b0
+      size: 1070718

@@ -6,7 +6,7 @@ data_ingestion:
   test_size: 0.20
 
 data_transformation:
-  use_smote: false
+  use_smote: true
   scale_pos_weight_auto: true
 
 model_trainer:
