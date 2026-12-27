@@ -6,7 +6,7 @@ data_ingestion:
   test_size: 0.20
 
 data_transformation:
-  use_smote: true
+  use_smote: false
   scale_pos_weight_auto: true
 
 model_trainer:
@@ -27,6 +27,6 @@ model_trainer:
       max_depth: 10
 
 model_evaluation:
-  fn_cost_inr: 10000.0
+  fn_cost_inr: 25000.0
   fp_cost_inr: 200.0
   min_pr_auc: 0.65
