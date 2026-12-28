@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autonomous Fraud Risk Engine</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Autonomous Financial Risk &amp; Fraud Engine</h1>
+        <p class="subtitle">Calibrated XGBoost Champion • Shadow Mode • Redis Velocity • SHAP Reason Codes</p>
+      </div>
+      <div class="header-links">
+        <a href="/docs" target="_blank" class="btn-link">Swagger API</a>
+        <a href="/health" target="_blank" class="btn-link">Health</a>
+        <a href="/metrics" target="_blank" class="btn-link">Prometheus</a>
+      </div>
+    </header>
+
+    <div class="presets">
+      <span>Quick Presets:</span>
+      <button type="button" class="btn-preset safe" onclick="fillSafePreset()">Genuine Grocery Txn</button>
+      <button type="button" class="btn-preset danger" onclick="fillFraudPreset()">High-Risk Crypto Attack</button>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Transaction Payload</h2>
+        <form id="txn-form">
+          <div class="form-grid">
+            <label>Card ID
+              <input type="text" id="card_id" value="CARD_1042" required />
+            </label>
+            <label>Amount (INR)
+              <input type="number" step="0.01" id="amount" value="1850" required />
+            </label>
+            <label>User Avg Amount (INR)
+              <input type="number" step="0.01" id="user_avg_amount" value="2000" required />
+            </label>
+            <label>Transaction Hour (0–23)
+              <input type="number" id="txn_hour" min="0" max="23" value="14" required />
+            </label>
+            <label>Merchant Risk Score (0–1)
+              <input type="number" step="0.01" id="merchant_risk_score" min="0" max="1" value="0.12" required />
+            </label>
+            <label>Distance From Home (km)
+              <input type="number" step="0.1" id="distance_from_home_km" min="0" value="4.5" required />
+            </label>
+            <label>Merchant Category
+              <select id="merchant_category">
+                <option value="grocery">grocery</option>
+                <option value="dining">dining</option>
+                <option value="electronics">electronics</option>
+                <option value="travel">travel</option>
+                <option value="luxury">luxury</option>
+                <option value="crypto">crypto</option>
+              </select>
+            </label>
+            <label>Device Type
+              <select id="device_type">
+                <option value="mobile_app">mobile_app</option>
+                <option value="pos_terminal">pos_terminal</option>
+                <option value="web">web</option>
+              </select>
+            </label>
+            <label>International?
+              <select id="is_international">
+                <option value="0">No (0)</option>
+                <option value="1">Yes (1)</option>
+              </select>
+            </label>
+            <label>New Device?
+              <select id="is_new_device">
+                <option value="0">No (0)</option>
+                <option value="1">Yes (1)</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="btn-submit" id="submit-btn">Run Real-Time Risk Check</button>
+        </form>
+      </section>
+
+      <section class="card" id="result-card">
+        <h2>Real-Time Decision &amp; SHAP Audit</h2>
+        <div id="result-placeholder" class="placeholder">
+          Submit a transaction to inspect calibrated fraud probability, velocity cache, and Top-3 SHAP reason codes.
+        </div>
+        <div id="result-content" class="hidden">
+          <div id="decision-banner" class="banner"></div>
+          <div class="metrics-row">
+            <div class="metric-box">
+              <span class="label">Fraud Probability</span>
+              <strong id="res-prob">—</strong>
+            </div>
+            <div class="metric-box">
+              <span class="label">Cost Threshold</span>
+              <strong id="res-thresh">—</strong>
+            </div>
+            <div class="metric-box">
+              <span class="label">Latency</span>
+              <strong id="res-latency">—</strong>
+            </div>
+          </div>
+          <div class="meta-line" id="res-meta"></div>
+          <h3>Top-3 SHAP Reason Codes</h3>
+          <ul id="reason-list" class="reason-list"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function fillSafePreset() {
+      document.getElementById("card_id").value = "CARD_2005";
+      document.getElementById("amount").value = 1450;
+      document.getElementById("user_avg_amount").value = 1800;
+      document.getElementById("txn_hour").value = 16;
+      document.getElementById("merchant_risk_score").value = 0.08;
+      document.getElementById("distance_from_home_km").value = 3.2;
+      document.getElementById("merchant_category").value = "grocery";
+      document.getElementById("device_type").value = "mobile_app";
+      document.getElementById("is_international").value = "0";
+      document.getElementById("is_new_device").value = "0";
+    }
+
+    function fillFraudPreset() {
+      document.getElementById("card_id").value = "CARD_9991";
+      document.getElementById("amount").value = 65000;
+      document.getElementById("user_avg_amount").value = 2000;
+      document.getElementById("txn_hour").value = 2;
+      document.getElementById("merchant_risk_score").value = 0.91;
+      document.getElementById("distance_from_home_km").value = 185.0;
+      document.getElementById("merchant_category").value = "crypto";
+      document.getElementById("device_type").value = "web";
+      document.getElementById("is_international").value = "1";
+      document.getElementById("is_new_device").value = "1";
+    }
+
+    document.getElementById("txn-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Scoring...";
+
+      const payload = {
+        card_id: document.getElementById("card_id").value,
+        amount: parseFloat(document.getElementById("amount").value),
+        user_avg_amount: parseFloat(document.getElementById("user_avg_amount").value),
+        txn_hour: parseInt(document.getElementById("txn_hour").value, 10),
+        merchant_risk_score: parseFloat(document.getElementById("merchant_risk_score").value),
+        distance_from_home_km: parseFloat(document.getElementById("distance_from_home_km").value),
+        merchant_category: document.getElementById("merchant_category").value,
+        device_type: document.getElementById("device_type").value,
+        is_international: parseInt(document.getElementById("is_international").value, 10),
+        is_new_device: parseInt(document.getElementById("is_new_device").value, 10),
+      };
+
+      try {
+        const res = await fetch("/predict-explain", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(JSON.stringify(data.detail || data));
+
+        document.getElementById("result-placeholder").classList.add("hidden");
+        document.getElementById("result-content").classList.remove("hidden");
+
+        const banner = document.getElementById("decision-banner");
+        banner.textContent = `${data.decision} ${data.is_fraud ? "— FRAUD ALERT" : "— GENUINE"}`;
+        banner.className = `banner ${data.is_fraud ? "rejected" : "approved"}`;
+
+        document.getElementById("res-prob").textContent = `${(data.fraud_probability * 100).toFixed(2)}%`;
+        document.getElementById("res-thresh").textContent = `${(data.threshold_used * 100).toFixed(0)}%`;
+        document.getElementById("res-latency").textContent = `${data.latency_ms} ms`;
+        document.getElementById("res-meta").textContent =
+          `Model: ${data.model_used} | 10m Velocity: ${data.txn_count_10m} txns (INR ${data.spend_10m}) | Redis Hit: ${data.redis_cache_hit}`;
+
+        const list = document.getElementById("reason-list");
+        list.innerHTML = "";
+        data.top_reason_codes.forEach((rc) => {
+          const li = document.createElement("li");
+          li.className = rc.direction === "INCREASES_RISK" ? "risk-up" : "risk-down";
+          li.innerHTML = `<span>${rc.feature}</span><strong>${rc.impact >= 0 ? "+" : ""}${rc.impact} (${rc.direction})</strong>`;
+          list.appendChild(li);
+        });
+      } catch (err) {
+        alert("API Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Real-Time Risk Check";
+      }
+    });
+  </script>
+</body>
+</html>
