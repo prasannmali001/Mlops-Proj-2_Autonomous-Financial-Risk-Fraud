@@ -1,0 +1,21 @@
+drift_monitoring:
+  reference_data_path: artifacts/dvc_pipeline/data_ingestion/ingested/train.csv
+  fallback_current_data_path: artifacts/dvc_pipeline/data_ingestion/ingested/test.csv
+  min_audit_rows: 100
+  psi_threshold: 0.20
+  drifted_feature_share_threshold: 0.30
+  auto_retrain_on_drift: true
+
+monitored_features:
+  - amount
+  - user_avg_amount
+  - amount_to_avg_ratio
+  - txn_hour
+  - is_international
+  - is_new_device
+  - merchant_risk_score
+  - txn_count_10m
+  - spend_10m
+  - distance_from_home_km
+  - merchant_category
+  - device_type
